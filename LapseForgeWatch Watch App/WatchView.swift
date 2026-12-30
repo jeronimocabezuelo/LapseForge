@@ -64,6 +64,20 @@ class WatchViewModel: ObservableObject {
         }
     }
     
+    // Terminar la secuencia actual y empezar otra nueva en pausa
+    func finishAndStartNewTapped() {
+        guard state != nil else { return }
+        WatchConnectivityManager.shared.send(
+            message: .finishAndStartNew,
+            reply: { reply in
+                print("Reply:", reply)
+            },
+            failure: { error in
+                print("WC error:", error.localizedDescription)
+            }
+        )
+    }
+    
     // Acción de UI: reenviar evento al iPhone
     func buttonTapped() {
         guard let currentIsRecording = self.state?.isRecording else { return }
@@ -91,23 +105,26 @@ struct WatchView: View {
                         .scaledToFit()
                 }
                 HStack {
-                    Button(action: {
+                    watchButton(
+                        systemImage: state.isRecording ? "pause.fill" : "play.fill",
+                        tint: state.isRecording ? .red : .green
+                    ) {
                         viewModel.buttonTapped()
-                    }, label: {
-                        Image(systemName: state.isRecording ? "pause.fill" : "play.fill")
-                            .font(.body)
-                            .foregroundColor(.white)
-                            .padding(10)
-                            .squareByIntrinsic()
-                            .glassEffect(.regular.tint(state.isRecording ? .red : .green).interactive())
-                    })
-                    .buttonStyle(.plain)
+                    }
                     
                     VStack {
                         Text(.CaptureSequence.captures(state.capturesCount))
                         Text(.CaptureSequence.elapsedTimeShort(formatElapsedTime(state.duration)))
                             .lineLimit(nil)
                     }
+                    
+                    watchButton(
+                        systemImage: "forward.end.fill",
+                        tint: .blue
+                    ) {
+                        viewModel.finishAndStartNewTapped()
+                    }
+                    .accessibilityLabel(.CaptureSequence.finishAndStartNew)
                 }
                 if state.isRecording {
                     Text(.CaptureSequence.recording)
@@ -125,6 +142,23 @@ struct WatchView: View {
                     .foregroundStyle(.secondary)
             }
         }
+    }
+    
+    @ViewBuilder
+    private func watchButton(
+        systemImage: String,
+        tint: Color,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action, label: {
+            Image(systemName: systemImage)
+                .font(.body)
+                .foregroundColor(.white)
+                .padding(10)
+                .squareByIntrinsic()
+                .glassEffect(.regular.tint(tint).interactive())
+        })
+        .buttonStyle(.plain)
     }
     
     private func formatElapsedTime(_ interval: TimeInterval) -> String {

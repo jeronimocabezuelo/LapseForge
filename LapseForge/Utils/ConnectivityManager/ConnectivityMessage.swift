@@ -9,6 +9,7 @@ import Foundation
 
 enum ConnectivityMessage {
     case isRecording(Bool)
+    case finishAndStartNew
     case state(RecordingState)
     case reset
     case status(Bool)
@@ -23,6 +24,8 @@ enum ConnectivityMessage {
                 return nil
             }
             return ["type": "state", "value": value]
+        case .finishAndStartNew:
+            return ["type": "finishAndStartNew"]
         case .reset:
             return ["type": "reset"]
         case .status(let status):
@@ -59,6 +62,8 @@ extension ConnectivityMessage {
                 return nil
             }
             self = .state(value)
+        case "finishAndStartNew":
+            self = .finishAndStartNew
         case "reset":
             self = .reset
         case "status":

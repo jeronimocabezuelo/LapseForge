@@ -50,7 +50,11 @@ enum CaptureSequencePreset: String, CaseIterable, Identifiable {
 }
 
 class CaptureSequenceSession: NSObject, ObservableObject {
-    let sequence: LapseSequence
+    private(set) var sequence: LapseSequence
+    
+    /// Se llama con la secuencia terminada cuando desde el Watch se pide
+    /// terminarla y empezar otra, para que la vista la guarde en el proyecto.
+    private let onFinishSequence: ((LapseSequence) -> Void)?
     
     @Published var interval: Double = 1.0
     @Published var unit: TimeUnit = .seconds
@@ -132,6 +136,26 @@ class CaptureSequenceSession: NSObject, ObservableObject {
         }
     }
     
+    /// Termina la secuencia actual y empieza una nueva vacía en la misma sesión,
+    /// conservando los ajustes de captura (intervalo, cámara, preset, zoom y flash).
+    /// La nueva secuencia nace en pausa. Devuelve la secuencia terminada para guardarla.
+    @discardableResult
+    func finishAndStartNewSequence() -> LapseSequence {
+        if isRecording {
+            playPauseTapped()
+        }
+        let finishedSequence = sequence
+        sequence = LapseSequence(settingsFrom: finishedSequence)
+        startCurrentRecording = nil
+        stopRecordDate = nil
+        lastCaptureDate = nil
+        previousRecordingDuration = 0
+        intervalAnchorDate = nil
+        accumulatedPausedDuration = 0
+        sendSnapshotToWatch()
+        return finishedSequence
+    }
+    
     @Published var session = AVCaptureSession()
     
     private let photoOutput = AVCapturePhotoOutput()
@@ -159,8 +183,9 @@ class CaptureSequenceSession: NSObject, ObservableObject {
     private var lastSentElapsed: Int = -1
     private var lastSentNextCaptureIn: Int = -1
     
-    init(sequence: LapseSequence) {
+    init(sequence: LapseSequence, onFinishSequence: ((LapseSequence) -> Void)? = nil) {
         self.sequence = sequence
+        self.onFinishSequence = onFinishSequence
         super.init()
         
         addVideoInput()
@@ -193,6 +218,11 @@ class CaptureSequenceSession: NSObject, ObservableObject {
                 case .isRecording(let isRecording):
                     guard  isRecording != self.isRecording else { return }
                     playPauseTapped()
+                case .finishAndStartNew:
+                    let finishedSequence = finishAndStartNewSequence()
+                    if !finishedSequence.isEmpty {
+                        onFinishSequence?(finishedSequence)
+                    }
                 default: break
                 }
             }

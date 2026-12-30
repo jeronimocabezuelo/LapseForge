@@ -46,8 +46,11 @@ struct CaptureSequenceView: View {
     @State private var orientation: UIDeviceOrientation = .portrait
     
     init(sequence: LapseSequence, onSaveSequence: ((LapseSequence) -> Void)? = nil) {
-        _session = .init(wrappedValue: .init(sequence: sequence))
         self.onSaveSequence = onSaveSequence
+        _session = .init(wrappedValue: .init(
+            sequence: sequence,
+            onFinishSequence: onSaveSequence
+        ))
     }
     
     var onSaveSequence: ((LapseSequence) -> Void)?
