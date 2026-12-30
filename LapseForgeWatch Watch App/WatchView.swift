@@ -67,8 +67,6 @@ class WatchViewModel: ObservableObject {
     // Terminar la secuencia actual y empezar otra nueva en pausa
     func finishAndStartNewTapped() {
         guard state != nil else { return }
-        // La previsualización es de la secuencia que termina
-        image = nil
         WatchConnectivityManager.shared.send(
             message: .finishAndStartNew,
             reply: { reply in

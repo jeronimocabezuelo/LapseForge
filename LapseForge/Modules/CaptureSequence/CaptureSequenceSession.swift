@@ -52,6 +52,10 @@ enum CaptureSequencePreset: String, CaseIterable, Identifiable {
 class CaptureSequenceSession: NSObject, ObservableObject {
     private(set) var sequence: LapseSequence
     
+    /// Se llama con la secuencia terminada cuando desde el Watch se pide
+    /// terminarla y empezar otra, para que la vista la guarde en el proyecto.
+    var onFinishSequence: ((LapseSequence) -> Void)?
+    
     @Published var interval: Double = 1.0
     @Published var unit: TimeUnit = .seconds
     
@@ -213,6 +217,11 @@ class CaptureSequenceSession: NSObject, ObservableObject {
                 case .isRecording(let isRecording):
                     guard  isRecording != self.isRecording else { return }
                     playPauseTapped()
+                case .finishAndStartNew:
+                    let finishedSequence = finishAndStartNewSequence()
+                    if !finishedSequence.isEmpty {
+                        onFinishSequence?(finishedSequence)
+                    }
                 default: break
                 }
             }
