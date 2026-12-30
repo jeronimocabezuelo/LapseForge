@@ -54,7 +54,7 @@ class CaptureSequenceSession: NSObject, ObservableObject {
     
     /// Se llama con la secuencia terminada cuando desde el Watch se pide
     /// terminarla y empezar otra, para que la vista la guarde en el proyecto.
-    var onFinishSequence: ((LapseSequence) -> Void)?
+    private let onFinishSequence: ((LapseSequence) -> Void)?
     
     @Published var interval: Double = 1.0
     @Published var unit: TimeUnit = .seconds
@@ -183,8 +183,9 @@ class CaptureSequenceSession: NSObject, ObservableObject {
     private var lastSentElapsed: Int = -1
     private var lastSentNextCaptureIn: Int = -1
     
-    init(sequence: LapseSequence) {
+    init(sequence: LapseSequence, onFinishSequence: ((LapseSequence) -> Void)? = nil) {
         self.sequence = sequence
+        self.onFinishSequence = onFinishSequence
         super.init()
         
         addVideoInput()

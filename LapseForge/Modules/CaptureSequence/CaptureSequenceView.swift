@@ -47,8 +47,10 @@ struct CaptureSequenceView: View {
     
     init(sequence: LapseSequence, onSaveSequence: ((LapseSequence) -> Void)? = nil) {
         self.onSaveSequence = onSaveSequence
-        _session = .init(wrappedValue: .init(sequence: sequence))
-        _session.wrappedValue.onFinishSequence = onSaveSequence
+        _session = .init(wrappedValue: .init(
+            sequence: sequence,
+            onFinishSequence: onSaveSequence
+        ))
     }
     
     var onSaveSequence: ((LapseSequence) -> Void)?
