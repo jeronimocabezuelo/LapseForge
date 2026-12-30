@@ -210,8 +210,11 @@ struct CaptureSequenceView: View {
             }
             .idleTimerDisabled(session.isRecording)
             .onReceive(WatchConnectivityManager.shared.receivedMessageSubject) { message in
-                guard case .finishAndStartNew = message else { return }
-                finishAndStartNewSequence()
+                switch message {
+                case .finishAndStartNew:
+                    finishAndStartNewSequence()
+                default: break
+                }
             }
             .onDisappear {
                 WatchConnectivityManager.shared.send(message: .reset)

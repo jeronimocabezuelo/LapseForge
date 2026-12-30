@@ -141,10 +141,7 @@ class CaptureSequenceSession: NSObject, ObservableObject {
             playPauseTapped()
         }
         let finishedSequence = sequence
-        let newSequence = LapseSequence(expectedDuration: finishedSequence.expectedDuration)
-        newSequence.reversed = finishedSequence.reversed
-        newSequence.rotation = finishedSequence.rotation
-        sequence = newSequence
+        sequence = LapseSequence(settingsFrom: finishedSequence)
         startCurrentRecording = nil
         stopRecordDate = nil
         lastCaptureDate = nil

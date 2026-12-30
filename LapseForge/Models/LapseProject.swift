@@ -147,6 +147,14 @@ final class LapseSequence: SequenceProtocol {
         rebuildCache()
     }
     
+    /// Nueva secuencia vacía con los ajustes de otra: duración esperada,
+    /// orden invertido y rotación.
+    convenience init(settingsFrom sequence: LapseSequence) {
+        self.init(expectedDuration: sequence.expectedDuration)
+        self.reversed = sequence.reversed
+        self.rotation = sequence.rotation
+    }
+    
     convenience init(generatedSequence: GeneratedSequence) {
         self.init(id: generatedSequence.id)
         
