@@ -209,9 +209,22 @@ struct CaptureSequenceView: View {
                 }
             }
             .idleTimerDisabled(session.isRecording)
+            .onReceive(WatchConnectivityManager.shared.receivedMessageSubject) { message in
+                guard case .finishAndStartNew = message else { return }
+                finishAndStartNewSequence()
+            }
             .onDisappear {
                 WatchConnectivityManager.shared.send(message: .reset)
             }
+        }
+    }
+    
+    /// Desde el Watch: guarda la secuencia actual en el proyecto y empieza
+    /// una nueva en pausa con los mismos ajustes, sin cerrar la pantalla.
+    private func finishAndStartNewSequence() {
+        let finishedSequence = session.finishAndStartNewSequence()
+        if !finishedSequence.isEmpty {
+            onSaveSequence?(finishedSequence)
         }
     }
     

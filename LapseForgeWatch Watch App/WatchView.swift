@@ -51,6 +51,9 @@ class WatchViewModel: ObservableObject {
         switch message {
         case .state(let state):
             self.state = state
+            if state.capturesCount == 0 {
+                self.image = nil
+            }
         case .reset:
             self.image = nil
             self.state = nil
@@ -62,6 +65,20 @@ class WatchViewModel: ObservableObject {
         if let image = UIImage(data: data) {
             self.image = image
         }
+    }
+    
+    // Terminar la secuencia actual y empezar otra nueva en pausa
+    func finishAndStartNewTapped() {
+        guard state != nil else { return }
+        WatchConnectivityManager.shared.send(
+            message: .finishAndStartNew,
+            reply: { reply in
+                print("Reply:", reply)
+            },
+            failure: { error in
+                print("WC error:", error.localizedDescription)
+            }
+        )
     }
     
     // Acción de UI: reenviar evento al iPhone
@@ -108,6 +125,19 @@ struct WatchView: View {
                         Text(.CaptureSequence.elapsedTimeShort(formatElapsedTime(state.duration)))
                             .lineLimit(nil)
                     }
+                    
+                    Button(action: {
+                        viewModel.finishAndStartNewTapped()
+                    }, label: {
+                        Image(systemName: "forward.end.fill")
+                            .font(.body)
+                            .foregroundColor(.white)
+                            .padding(10)
+                            .squareByIntrinsic()
+                            .glassEffect(.regular.tint(.blue).interactive())
+                    })
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(.CaptureSequence.finishAndStartNew)
                 }
                 if state.isRecording {
                     Text(.CaptureSequence.recording)

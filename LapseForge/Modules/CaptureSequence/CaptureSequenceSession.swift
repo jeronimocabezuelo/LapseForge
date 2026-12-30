@@ -50,7 +50,7 @@ enum CaptureSequencePreset: String, CaseIterable, Identifiable {
 }
 
 class CaptureSequenceSession: NSObject, ObservableObject {
-    let sequence: LapseSequence
+    private(set) var sequence: LapseSequence
     
     @Published var interval: Double = 1.0
     @Published var unit: TimeUnit = .seconds
@@ -130,6 +130,29 @@ class CaptureSequenceSession: NSObject, ObservableObject {
                 takePhoto()
             }
         }
+    }
+    
+    /// Termina la secuencia actual y empieza una nueva vacía en la misma sesión,
+    /// conservando los ajustes de captura (intervalo, cámara, preset, zoom y flash).
+    /// La nueva secuencia nace en pausa. Devuelve la secuencia terminada para guardarla.
+    @discardableResult
+    func finishAndStartNewSequence() -> LapseSequence {
+        if isRecording {
+            playPauseTapped()
+        }
+        let finishedSequence = sequence
+        let newSequence = LapseSequence(expectedDuration: finishedSequence.expectedDuration)
+        newSequence.reversed = finishedSequence.reversed
+        newSequence.rotation = finishedSequence.rotation
+        sequence = newSequence
+        startCurrentRecording = nil
+        stopRecordDate = nil
+        lastCaptureDate = nil
+        previousRecordingDuration = 0
+        intervalAnchorDate = nil
+        accumulatedPausedDuration = 0
+        sendSnapshotToWatch()
+        return finishedSequence
     }
     
     @Published var session = AVCaptureSession()
